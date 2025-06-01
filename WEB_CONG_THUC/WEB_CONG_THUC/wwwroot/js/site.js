@@ -1,211 +1,273 @@
-﻿// Wait for DOM to be fully loaded
-document.addEventListener('DOMContentLoaded', function () {
-    // Mobile menu toggle
-    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-    const navLinks = document.querySelector('.nav-links');
+﻿// Enhanced Home Page JavaScript
+document.addEventListener("DOMContentLoaded", () => {
+    // AI Assistant Preview Functionality
+    const aiPreviewInput = document.getElementById("aiPreviewInput")
+    const aiPreviewSend = document.getElementById("aiPreviewSend")
 
-    if (mobileMenuBtn) {
-        mobileMenuBtn.addEventListener('click', function () {
-            navLinks.classList.toggle('show');
-        });
-    }
+    if (aiPreviewInput && aiPreviewSend) {
+        // Handle send button click
+        aiPreviewSend.addEventListener("click", () => {
+            handleAIPreviewSubmit()
+        })
 
-    // Recipe tabs functionality
-    const tabLinks = document.querySelectorAll('.tabs-list li a');
-    const tabContents = document.querySelectorAll('.tab-content');
-
-    tabLinks.forEach(link => {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-
-            // Remove active class from all tabs
-            tabLinks.forEach(link => {
-                link.parentElement.classList.remove('active');
-            });
-
-            // Hide all tab contents
-            tabContents.forEach(content => {
-                content.classList.remove('active');
-            });
-
-            // Add active class to clicked tab
-            this.parentElement.classList.add('active');
-
-            // Show corresponding tab content
-            const targetId = this.getAttribute('href').substring(1);
-            document.getElementById(targetId).classList.add('active');
-        });
-    });
-
-    // Favorite button functionality
-    const favoriteButtons = document.querySelectorAll('.favorite-btn');
-
-    favoriteButtons.forEach(button => {
-        button.addEventListener('click', function () {
-            this.classList.toggle('active');
-            const icon = this.querySelector('i');
-
-            if (this.classList.contains('active')) {
-                icon.classList.remove('far');
-                icon.classList.add('fas');
-                icon.style.color = '#f97316';
-            } else {
-                icon.classList.remove('fas');
-                icon.classList.add('far');
-                icon.style.color = '';
+        // Handle Enter key press
+        aiPreviewInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault()
+                handleAIPreviewSubmit()
             }
-        });
-    });
+        })
 
-    // Lazy loading images
-    if ('IntersectionObserver' in window) {
-        const imgObserver = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const img = entry.target;
-                    const src = img.getAttribute('data-src');
+        function handleAIPreviewSubmit() {
+            const inputValue = aiPreviewInput.value.trim()
+            if (inputValue) {
+                // Add loading state
+                aiPreviewSend.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'
+                aiPreviewSend.disabled = true
 
-                    if (src) {
-                        img.src = src;
-                        img.removeAttribute('data-src');
-                    }
-
-                    observer.unobserve(img);
-                }
-            });
-        });
-
-        document.querySelectorAll('img[data-src]').forEach(img => {
-            imgObserver.observe(img);
-        });
-    }
-
-    // Search functionality - REMOVE OR COMMENT OUT THIS ENTIRE BLOCK
-    // const searchInput = document.querySelector('.search-box input'); // This selector might target the wrong input now
-    // const layoutSearchForm = document.getElementById('layoutSearchForm'); // Use the form ID
-
-    // if (searchInput && layoutSearchForm) { // Check for both input and form
-    //     searchInput.addEventListener('keypress', function (e) {
-    //         if (e.key === 'Enter') {
-    //             // e.preventDefault(); // Prevent default only if we are handling it here, otherwise let the form submit
-    //             // const searchTerm = this.value.trim();
-    //             // if (searchTerm) {
-    //                 // alert(`Searching for: ${searchTerm}`); // Remove alert
-    //                 // layoutSearchForm.submit(); // Optionally submit the form via JS if needed
-    //             // } else {
-    //                 // e.preventDefault(); // Prevent submitting an empty form if Enter is pressed on empty input
-    //             // }
-    //         }
-    //     });
-    // }
-    // END OF BLOCK TO REMOVE/COMMENT
-});
-
-// Authentication page functionality
-document.addEventListener('DOMContentLoaded', function () {
-    // Password visibility toggle
-    const passwordInputs = document.querySelectorAll('input[type="password"]');
-
-    passwordInputs.forEach(input => {
-        const parent = input.parentElement;
-
-        // Create toggle button
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'password-toggle';
-        toggleBtn.innerHTML = '<i class="fas fa-eye"></i>';
-        toggleBtn.setAttribute('aria-label', 'Toggle password visibility');
-
-        // Add toggle button to input group
-        parent.appendChild(toggleBtn);
-
-        // Add event listener
-        toggleBtn.addEventListener('click', function () {
-            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
-            input.setAttribute('type', type);
-
-            // Toggle icon
-            const icon = this.querySelector('i');
-            icon.classList.toggle('fa-eye');
-            icon.classList.toggle('fa-eye-slash');
-        });
-    });
-
-    // Mobile user menu toggle
-    const userDropdownBtn = document.querySelector('.user-dropdown-btn');
-    const userDropdownContent = document.querySelector('.user-dropdown-content');
-
-    if (userDropdownBtn && userDropdownContent) {
-        userDropdownBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            userDropdownContent.classList.toggle('show');
-        });
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function () {
-            if (userDropdownContent.classList.contains('show')) {
-                userDropdownContent.classList.remove('show');
-            }
-        });
-    }
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-    // Mobile menu toggle (this might be a duplicate if you have it above, ensure only one instance)
-    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-    const navLinksUl = document.querySelector('.nav-links'); // Changed to select the UL
-
-    if (mobileMenuBtn && navLinksUl) {
-        mobileMenuBtn.addEventListener('click', function () {
-            navLinksUl.classList.toggle('show');
-        });
-    }
-
-    // Active navigation link based on current URL
-    const currentPath = window.location.pathname;
-    const navLinks = document.querySelectorAll('.main-nav .nav-links li a');
-
-    navLinks.forEach(link => {
-        link.classList.remove('active'); // Remove active from all first
-        let linkPath = link.getAttribute('href');
-
-        // Normalize paths for comparison (e.g., ensure leading/trailing slashes are consistent or handled)
-        // For simple comparison:
-        // If currentPath is just "/" (homepage), and linkPath is also "/", it's a match.
-        // Otherwise, for other pages, check if currentPath starts with the linkPath (if linkPath is not just "/").
-        if (linkPath === currentPath) {
-            link.classList.add('active');
-        } else if (linkPath !== "/" && currentPath.startsWith(linkPath)) {
-            // This handles cases like /recipes/details matching /recipes
-            // However, be careful if you have similar starting paths e.g. /blog and /blog-archive
-            // For more robust matching, you might need to compare segments or use a more specific logic.
-            // For now, let's assume direct match or homepage match is sufficient for most cases.
-            // If currentPath is /recipes/details and linkPath is /recipes, add active
-            if (currentPath.startsWith(linkPath + (linkPath.endsWith('/') ? '' : '/')) || currentPath === linkPath) {
-                 // A more specific check to avoid /blog activating for /blog-posts if /blog is a link
-                 // This is a simple check, might need refinement based on your exact URL structures and nav links
+                // Simulate brief loading then redirect
+                setTimeout(() => {
+                    // Encode the input value for URL
+                    const encodedInput = encodeURIComponent(inputValue)
+                    // Redirect to the main chatbot page with the input as a parameter
+                    window.location.href = `/FoodAssistant?input=${encodedInput}`
+                }, 500)
             }
         }
-    });
+    }
 
-    // If no specific link matched (e.g., on a sub-page not directly in nav), but we are in a section
-    // Example: if on /recipes/details/123, and there's a /recipes link, highlight /recipes
-    // This part requires more specific logic based on your site structure.
-    // A simplified approach for now:
-    if (!document.querySelector('.main-nav .nav-links li a.active')) {
-        navLinks.forEach(link => {
-            let linkPath = link.getAttribute('href');
-            if (linkPath !== "/" && currentPath.startsWith(linkPath)) {
-                // Check if the current path starts with the link path, but is longer
-                if (currentPath.length > linkPath.length && currentPath.charAt(linkPath.length) === '/') {
-                    link.classList.add('active');
-                }
+    // Enhanced Recipe Card Interactions
+    const recipeCards = document.querySelectorAll(".recipe-card")
+
+    recipeCards.forEach((card) => {
+        // Add hover effect for better UX
+        card.addEventListener("mouseenter", function () {
+            this.style.transform = "translateY(-8px)"
+        })
+
+        card.addEventListener("mouseleave", function () {
+            this.style.transform = "translateY(0)"
+        })
+    })
+
+    // Favorite Button Functionality
+    const favoriteButtons = document.querySelectorAll(".favorite-btn")
+
+    favoriteButtons.forEach((button) => {
+        button.addEventListener("click", function (e) {
+            e.preventDefault()
+            e.stopPropagation()
+
+            const icon = this.querySelector("i")
+            const isFavorited = icon.classList.contains("fas")
+
+            if (isFavorited) {
+                icon.classList.remove("fas")
+                icon.classList.add("far")
+                this.style.color = ""
+            } else {
+                icon.classList.remove("far")
+                icon.classList.add("fas")
+                this.style.color = "#e53e3e"
             }
-        });
+
+            // Add animation
+            this.style.transform = "scale(1.2)"
+            setTimeout(() => {
+                this.style.transform = "scale(1)"
+            }, 150)
+        })
+    })
+
+    // Share Button Functionality
+    const shareButtons = document.querySelectorAll(".share-btn")
+
+    shareButtons.forEach((button) => {
+        button.addEventListener("click", function (e) {
+            e.preventDefault()
+            e.stopPropagation()
+
+            // Get recipe URL (you can modify this based on your URL structure)
+            const recipeCard = this.closest(".recipe-card-link")
+            const recipeUrl = recipeCard ? recipeCard.href : window.location.href
+
+            // Try to use Web Share API if available
+            if (navigator.share) {
+                navigator
+                    .share({
+                        title: "Công thức nấu ăn hay",
+                        text: "Xem công thức nấu ăn này!",
+                        url: recipeUrl,
+                    })
+                    .catch(console.error)
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard
+                    .writeText(recipeUrl)
+                    .then(() => {
+                        // Show feedback
+                        const originalIcon = this.innerHTML
+                        this.innerHTML = '<i class="fas fa-check"></i>'
+                        this.style.color = "#10b981"
+
+                        setTimeout(() => {
+                            this.innerHTML = originalIcon
+                            this.style.color = ""
+                        }, 2000)
+                    })
+                    .catch(() => {
+                        // Fallback for older browsers
+                        alert("Link đã được sao chép: " + recipeUrl)
+                    })
+            }
+        })
+    })
+
+    // Enhanced Video Play Button
+    const playButtons = document.querySelectorAll(".play-button")
+
+    playButtons.forEach((button) => {
+        button.addEventListener("click", function () {
+            // Add click animation
+            this.style.transform = "scale(0.95)"
+            setTimeout(() => {
+                this.style.transform = "scale(1)"
+                // Navigate to videos page
+                window.location.href = "/Videos"
+            }, 150)
+        })
+    })
+
+    // Smooth scrolling for anchor links
+    const anchorLinks = document.querySelectorAll('a[href^="#"]')
+
+    anchorLinks.forEach((link) => {
+        link.addEventListener("click", function (e) {
+            e.preventDefault()
+            const targetId = this.getAttribute("href").substring(1)
+            const targetElement = document.getElementById(targetId)
+
+            if (targetElement) {
+                targetElement.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                })
+            }
+        })
+    })
+
+    // Intersection Observer for animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: "0px 0px -50px 0px",
     }
-     // Special case for homepage if nothing else is active and path is "/"
-    if (!document.querySelector('.main-nav .nav-links li a.active') && currentPath === "/"){
-        const homeLink = document.querySelector('.main-nav .nav-links li a[href="/"]');
-        if(homeLink) homeLink.classList.add('active');
-    }
-});
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = "1"
+                entry.target.style.transform = "translateY(0)"
+            }
+        })
+    }, observerOptions)
+
+    // Observe elements for scroll animations
+    const animatedElements = document.querySelectorAll(".recipe-card, .blog-card, .feature-card")
+
+    animatedElements.forEach((el) => {
+        el.style.opacity = "0"
+        el.style.transform = "translateY(20px)"
+        el.style.transition = "opacity 0.6s ease, transform 0.6s ease"
+        observer.observe(el)
+    })
+
+    // Enhanced button hover effects
+    const buttons = document.querySelectorAll(".btn")
+
+    buttons.forEach((button) => {
+        button.addEventListener("mouseenter", function () {
+            if (!this.disabled) {
+                this.style.transform = "translateY(-2px)"
+            }
+        })
+
+        button.addEventListener("mouseleave", function () {
+            if (!this.disabled) {
+                this.style.transform = "translateY(0)"
+            }
+        })
+    })
+
+    // Add loading states for navigation
+    const navLinks = document.querySelectorAll('a[href^="/"]')
+
+    navLinks.forEach((link) => {
+        link.addEventListener("click", function (e) {
+            // Don't add loading for external links or anchors
+            if (this.hostname !== window.location.hostname || this.getAttribute("href").startsWith("#")) {
+                return
+            }
+
+            // Add subtle loading indication
+            const originalText = this.innerHTML
+            if (this.classList.contains("btn")) {
+                this.style.opacity = "0.7"
+                this.style.pointerEvents = "none"
+
+                // Reset after a short delay in case navigation is cancelled
+                setTimeout(() => {
+                    this.style.opacity = "1"
+                    this.style.pointerEvents = "auto"
+                }, 3000)
+            }
+        })
+    })
+})
+
+// Add some utility functions
+function showNotification(message, type = "info") {
+    // Create notification element
+    const notification = document.createElement("div")
+    notification.className = `notification notification-${type}`
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="fas fa-${type === "success" ? "check" : type === "error" ? "exclamation" : "info"}-circle"></i>
+            <span>${message}</span>
+        </div>
+    `
+
+    // Add styles
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === "success" ? "#10b981" : type === "error" ? "#ef4444" : "#3b82f6"};
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+    `
+
+    document.body.appendChild(notification)
+
+    // Animate in
+    setTimeout(() => {
+        notification.style.transform = "translateX(0)"
+    }, 100)
+
+    // Remove after delay
+    setTimeout(() => {
+        notification.style.transform = "translateX(100%)"
+        setTimeout(() => {
+            document.body.removeChild(notification)
+        }, 300)
+    }, 3000)
+}
+
+// Export for use in other scripts if needed
+window.homePageUtils = {
+    showNotification,
+}
