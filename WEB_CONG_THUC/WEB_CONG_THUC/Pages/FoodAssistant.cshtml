@@ -1,0 +1,43 @@
+@page
+@model WEB_CONG_THUC.Pages.FoodAssistantModel
+@{
+    ViewData["Title"] = "Trợ lý ẩm thực AI";
+    Layout = "_MainLayout";
+}
+<link href="~/css/assistant.css" rel="stylesheet" />
+
+<div class="assistant-page-container">
+    <div class="chat-container">
+        <h4>Trợ lý Ẩm thực AI</h4>
+
+        <div class="chat-history" id="chatHistory">
+            <!-- Initial assistant message -->
+            <div class="message assistant-message">
+                👋 Xin chào! Tôi là trợ lý ẩm thực AI của bạn. Hãy hỏi tôi về công thức nấu ăn, nguyên liệu hoặc dán
+                link YouTube để tôi trích xuất công thức nhé! 🍳✨
+            </div>
+        </div>
+
+        <div class="chat-input-section">
+            <div class="input-area">
+                <textarea id="userInput" placeholder="Hỏi AI hoặc dán URL YouTube..." rows="1"></textarea>
+                <button id="sendChatButton">Gửi</button>
+            </div>
+
+            <div class="action-buttons">
+                <button id="suggestFoodButton">Gợi ý món ăn</button>
+                <button id="extractFromUrlButton">Trích xuất từ URL</button>
+            </div>
+
+            <small class="form-text text-muted">💡 Mẹo: Nhấn Shift + Enter để xuống dòng khi nhập</small>
+        </div>
+    </div>
+
+    <div id="recipeResultDisplay">
+        <!-- Recipe details will be dynamically inserted here -->
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/assistant.js"></script>
+}
