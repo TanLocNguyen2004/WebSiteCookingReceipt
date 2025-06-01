@@ -27,6 +27,7 @@ namespace WEB_CONG_THUC.Repositories
             return await _context.Recipes
                 .Include(r => r.Category)
                 .Include(r => r.User)
+                .Include(r => r.Reviews) // Add this line to include reviews
                 .OrderByDescending(r => r.CreatedAt)
                 .Take(count)
                 .ToListAsync();

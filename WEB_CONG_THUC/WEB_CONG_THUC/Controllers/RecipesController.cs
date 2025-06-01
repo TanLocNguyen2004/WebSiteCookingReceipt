@@ -39,6 +39,7 @@ namespace CookShare.Controllers
             var recipesQuery = _context.Recipes
                 .Include(r => r.Category)
                 .Include(r => r.User)
+                .Include(r => r.Reviews) // Add this line to include reviews
                 .OrderByDescending(r => r.CreatedAt)
                 .AsQueryable(); // Chuyển sang IQueryable để xây dựng truy vấn động
 
@@ -408,6 +409,13 @@ namespace CookShare.Controllers
             if (recipe.UserId != userId)
             {
                 return Forbid();
+            }
+
+            // Find and delete associated videos
+            var videosToDelete = await _context.Videos.Where(v => v.RecipeId == id).ToListAsync();
+            if (videosToDelete.Any())
+            {
+                _context.Videos.RemoveRange(videosToDelete);
             }
 
             // Delete image file if exists
