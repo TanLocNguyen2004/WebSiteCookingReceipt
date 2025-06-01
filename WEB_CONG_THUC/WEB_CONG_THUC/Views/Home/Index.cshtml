@@ -5,39 +5,167 @@
     ViewData["Title"] = "Trang chủ";
 }
 
-<!-- Hero Section -->
+<!-- Enhanced Hero Section -->
 <section class="hero-section">
+    <div class="hero-background">
+        <div class="hero-pattern"></div>
+    </div>
     <div class="container">
         <div class="hero-content">
             <div class="hero-text">
-                <h1>Khám phá hương vị mới mỗi ngày</h1>
+                <div class="hero-badge">
+                    <i class="fas fa-sparkles"></i>
+                    <span>Khám phá ẩm thực</span>
+                </div>
+                <h1>Khám phá <span class="gradient-text">hương vị mới</span> mỗi ngày</h1>
                 <p>Chia sẻ, khám phá và lưu trữ các công thức nấu ăn yêu thích của bạn. Cùng nhau tạo nên cộng đồng ẩm
-                    thực đa dạng.</p>
+                    thực đa dạng và phong phú.</p>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">1000+</div>
+                        <div class="stat-label">Công thức</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Thành viên</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Video</div>
+                    </div>
+                </div>
                 <div class="hero-buttons">
-                    <a asp-controller="Recipes" asp-action="Index" class="btn btn-primary">Khám phá công thức</a>
-                    <a asp-controller="Recipes" asp-action="Create" class="btn btn-outline">Chia sẻ công thức của
-                        bạn</a>
+                    <a asp-controller="Recipes" asp-action="Index" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                        Khám phá công thức
+                    </a>
+                    <a asp-controller="Recipes" asp-action="Create" class="btn btn-outline">
+                        <i class="fas fa-plus"></i>
+                        Chia sẻ công thức
+                    </a>
                 </div>
             </div>
             <div class="hero-image">
-                <img src="~/images/recipes/ca-kho.jpg" alt="Món ăn ngon" />
+                <div class="image-container">
+                    <img src="~/images/recipes/ca-kho.jpg" alt="Món ăn ngon" />
+                    <div class="image-overlay">
+                        <div class="floating-card">
+                            <i class="fas fa-heart"></i>
+                            <span>Được yêu thích</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
 
+<!-- AI Assistant Preview Section -->
+<section class="ai-assistant-preview">
+    <div class="container">
+        <div class="assistant-preview-content">
+            <div class="assistant-info">
+                <div class="assistant-badge">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Assistant</span>
+                </div>
+                <h3>Trợ lý ẩm thực AI</h3>
+                <p>Hỏi AI về công thức nấu ăn, nguyên liệu hoặc trích xuất công thức từ video YouTube</p>
+                <div class="assistant-features">
+                    <div class="feature-item">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Gợi ý món ăn</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-video"></i>
+                        <span>Trích xuất từ YouTube</span>
+                    </div>
+                </div>
+            </div>
+            <div class="assistant-chat-preview">
+                <div class="chat-preview-container">
+                    <div class="chat-preview-header">
+                        <div class="header-info">
+                            <i class="fas fa-robot"></i>
+                            <span>AI Assistant</span>
+                        </div>
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div class="chat-preview-messages">
+                        <div class="preview-message assistant">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                Xin chào! Tôi có thể giúp bạn tìm công thức nấu ăn hoặc trích xuất từ video YouTube
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-preview-input">
+                        <div class="input-container">
+                            <input type="text" id="aiPreviewInput"
+                                placeholder="Hỏi AI về món ăn hoặc dán link YouTube..." />
+                            <button type="button" id="aiPreviewSend" class="send-btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const aiPreviewInput = document.getElementById('aiPreviewInput');
+            const aiPreviewSendButton = document.getElementById('aiPreviewSend');
+
+            function handlePreviewChatSubmit() {
+                const query = aiPreviewInput.value.trim();
+                if (query) {
+                    sessionStorage.setItem('pendingAiQuery', query);
+                    window.location.href = '/FoodAssistant';
+                }
+            }
+
+            if (aiPreviewInput) {
+                aiPreviewInput.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        handlePreviewChatSubmit();
+                    }
+                });
+            }
+
+            if (aiPreviewSendButton) {
+                aiPreviewSendButton.addEventListener('click', function () {
+                    handlePreviewChatSubmit();
+                });
+            }
+        });
+    </script>
+}
+
+<!-- Enhanced Recipes Section -->
 <section class="recipes-section">
     <div class="container">
         <div class="section-header">
-            <div class="badge">Khám phá</div>
-            <h2>Công thức Mới Nhất</h2>
+            <div class="badge">
+                <i class="fas fa-fire"></i>
+                Khám phá
+            </div>
+            <h2>Công thức <span class="gradient-text">Mới Nhất</span></h2>
             <p>Những công thức được chia sẻ gần đây từ cộng đồng của chúng ta</p>
         </div>
 
         <div class="recipe-tabs">
             <ul class="tabs-list">
-                <li class="active"><a href="#all-recipes">Tất cả</a></li>
-                @* Thêm các tab danh mục nếu cần *@
+                <li class="active">
+                    <a href="#all-recipes">
+                        <i class="fas fa-utensils"></i>
+                        Tất cả
+                    </a>
+                </li>
             </ul>
 
             <div class="tab-content active" id="all-recipes">
@@ -50,9 +178,20 @@
                                 <div class="recipe-card">
                                     <div class="recipe-image">
                                         <img src="@recipe.ImageUrl" alt="@recipe.Title" />
+                                        <div class="recipe-overlay">
+                                            <div class="recipe-actions">
+                                                <button class="action-btn favorite-btn">
+                                                    <i class="far fa-heart"></i>
+                                                </button>
+                                                <button class="action-btn share-btn">
+                                                    <i class="fas fa-share"></i>
+                                                </button>
+                                            </div>
+                                        </div>
                                         @if (recipe.IsPopular)
                                         {
-                                            <div class="recipe-badge">
+                                            <div class="recipe-badge popular">
+                                                <i class="fas fa-crown"></i>
                                                 <span>Phổ biến</span>
                                             </div>
                                         }
@@ -70,6 +209,18 @@
                                                 <span>@recipe.Servings người</span>
                                             </div>
                                         </div>
+                                        <div class="recipe-footer">
+                                            <div class="recipe-rating">
+                                                <div class="stars">
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="fas fa-star"></i>
+                                                    <i class="far fa-star"></i>
+                                                </div>
+                                                <span>4.5</span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </a>
@@ -77,23 +228,38 @@
                     }
                     else
                     {
-                        <p>Chưa có công thức nào được chia sẻ.</p>
+                        <div class="empty-state">
+                            <i class="fas fa-utensils empty-icon"></i>
+                            <h3>Chưa có công thức nào</h3>
+                            <p>Hãy là người đầu tiên chia sẻ công thức của bạn!</p>
+                            <a asp-controller="Recipes" asp-action="Create" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                                Tạo công thức đầu tiên
+                            </a>
+                        </div>
                     }
                 </div>
             </div>
         </div>
 
         <div class="section-footer">
-            <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline">Xem thêm công thức</a>
+            <a asp-controller="Recipes" asp-action="Index" class="btn btn-outline">
+                Xem thêm công thức
+                <i class="fas fa-arrow-right"></i>
+            </a>
         </div>
     </div>
 </section>
 
-<!-- Blog Section -->
+<!-- Enhanced Blog Section -->
 <section class="blog-section">
     <div class="container">
         <div class="section-header">
-            <h2>Blog ẩm thực</h2>
+            <div class="badge">
+                <i class="fas fa-newspaper"></i>
+                Blog
+            </div>
+            <h2>Blog <span class="gradient-text">ẩm thực</span></h2>
             <p>Khám phá các bài viết về ẩm thực, mẹo nấu ăn và văn hóa ẩm thực</p>
         </div>
 
@@ -102,20 +268,28 @@
             {
                 foreach (var blog in Model.TopBlogs)
                 {
-                    // Chỉ hiển thị các bài blog đã được duyệt
                     if (blog.Status == BlogStatus.Approved)
                     {
                         <a asp-controller="Blog" asp-action="Details" asp-route-slug="@blog.Slug" class="blog-card">
                             <div class="blog-image">
                                 @{
-                                    // Sử dụng Regex để tìm thẻ img đầu tiên trong Content
                                     var imgTagMatch = System.Text.RegularExpressions.Regex.Match(blog.Content,
                                     "<img[^>]+src\\s*=\\s*[\'\\\"]([^\'\\\"]+)[\'\\\"][^>]*>");
                                     var imageUrl = imgTagMatch.Success ? imgTagMatch.Groups[1].Value : "/images/blog-default.jpg";
                                 }
                                 <img src="@imageUrl" alt="@blog.Title" />
+                                <div class="blog-overlay">
+                                    <div class="read-time">
+                                        <i class="fas fa-clock"></i>
+                                        <span>5 phút đọc</span>
+                                    </div>
+                                </div>
                             </div>
                             <div class="blog-content">
+                                <div class="blog-category">
+                                    <i class="fas fa-tag"></i>
+                                    <span>Ẩm thực</span>
+                                </div>
                                 <h3>@blog.Title</h3>
                                 <p>
                                     @{
@@ -127,7 +301,7 @@
                                 <div class="blog-meta">
                                     <div class="author">
                                         <img src="/images/author.jpg" alt="Tác giả" />
-                                        <span>Tác giả</span>
+                                        <span>Admin</span>
                                     </div>
                                     <span class="date">@blog.CreatedAt.ToString("dd/MM/yyyy")</span>
                                 </div>
@@ -139,45 +313,111 @@
         </div>
 
         <div class="section-footer">
-            <a asp-controller="Blog" asp-action="Index" class="btn btn-outline">Xem thêm bài viết</a>
+            <a asp-controller="Blog" asp-action="Index" class="btn btn-outline">
+                Xem thêm bài viết
+                <i class="fas fa-arrow-right"></i>
+            </a>
         </div>
     </div>
 </section>
 
-<!-- Video Library Section -->
+<!-- Enhanced Video Section -->
 <section class="video-section">
     <div class="container">
         <div class="video-content">
             <div class="video-image">
-                <img src="/images/video-collection.jpg" alt="Bộ sưu tập video" />
+                <div class="video-container">
+                    <img src="/images/video-collection.jpg" alt="Bộ sưu tập video" />
+                    <div class="play-overlay">
+                        <div class="play-button">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="video-text">
-                <div class="badge">Video</div>
-                <h2>Thư viện video nấu ăn</h2>
+                <div class="badge">
+                    <i class="fas fa-video"></i>
+                    Video
+                </div>
+                <h2>Thư viện <span class="gradient-text">video nấu ăn</span></h2>
                 <p>Lưu trữ và xem lại các video hướng dẫn nấu ăn từ các đầu bếp chuyên nghiệp và những người yêu thích
                     ẩm thực.</p>
+                <div class="video-features">
+                    <div class="feature-item">
+                        <i class="fas fa-hd-video"></i>
+                        <span>Video chất lượng cao</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-step-forward"></i>
+                        <span>Hướng dẫn từng bước</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <span>Từ cộng đồng</span>
+                    </div>
+                </div>
                 <div class="video-buttons">
                     <a asp-controller="Videos" asp-action="Index" class="btn btn-primary">
                         <i class="fas fa-video"></i>
                         Xem thư viện video
                     </a>
-                    <a asp-controller="Videos" asp-action="Create" class="btn btn-outline">Chia sẻ video của bạn</a>
+                    <a asp-controller="Videos" asp-action="Create" class="btn btn-outline">
+                        <i class="fas fa-upload"></i>
+                        Chia sẻ video
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Community Section -->
+<!-- Enhanced Community Section -->
 <section class="community-section">
+    <div class="community-background">
+        <div class="community-pattern"></div>
+    </div>
     <div class="container">
         <div class="section-header">
+            <div class="badge light">
+                <i class="fas fa-users"></i>
+                Cộng đồng
+            </div>
             <h2>Tham gia cộng đồng của chúng tôi</h2>
             <p>Chia sẻ công thức, đánh giá món ăn và kết nối với những người yêu thích ẩm thực khác</p>
         </div>
+        <div class="community-features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <h4>Chia sẻ công thức</h4>
+                <p>Chia sẻ những món ăn yêu thích của bạn với cộng đồng</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h4>Đánh giá & nhận xét</h4>
+                <p>Đánh giá và nhận xét về các công thức từ thành viên khác</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h4>Kết nối</h4>
+                <p>Kết nối với những người có cùng đam mê ẩm thực</p>
+            </div>
+        </div>
         <div class="community-buttons">
-            <a href="#" class="btn btn-light">Đăng ký ngay</a>
-            <a href="#" class="btn btn-outline-light">Tìm hiểu thêm</a>
+            <a href="#" class="btn btn-light">
+                <i class="fas fa-user-plus"></i>
+                Đăng ký ngay
+            </a>
+            <a href="#" class="btn btn-outline-light">
+                <i class="fas fa-info-circle"></i>
+                Tìm hiểu thêm
+            </a>
         </div>
     </div>
 </section>
