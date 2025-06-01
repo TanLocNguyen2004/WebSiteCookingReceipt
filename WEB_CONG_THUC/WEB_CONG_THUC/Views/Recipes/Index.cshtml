@@ -82,14 +82,27 @@
                                     <img src="/images/recipe-placeholder.jpg" alt="@item.Title" />
                                 }
                                 @* Có thể thêm badge nếu cần thiết, ví dụ: Mới, Phổ biến, ... *@
+                                @if (SignInManager.IsSignedIn(User) && item.UserId == UserManager.GetUserId(User))
+                                {
+                                    <div class="recipe-actions">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn edit-btn" title="Chỉnh sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn delete-btn" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                }
                             </div>
                             <div class="recipe-content">
-                                <h3>@item.Title</h3>
+                                <h3>
+                                    <a asp-action="Details" asp-route-id="@item.Id">@item.Title</a>
+                                </h3>
                                 <p class="recipe-description-short">@item.Description</p>
                                 <div class="recipe-meta">
                                     <div class="meta-item">
                                         <i class="fas fa-clock"></i>
-                                        <span>@(item.PrepTime) phút</span>
+                                        <span>@(item.PrepTime + item.CookTime) phút</span>
                                     </div>
                                     <div class="meta-item">
                                         <i class="fas fa-users"></i>
@@ -103,27 +116,46 @@
                                         </div>
                                     }
                                 </div>
-                                <div class="recipe-author-info mt-2">
-                                    @if (item.User != null)
-                                    {
-                                        <small>Đăng bởi: @item.User.UserName</small> <br />
+                                <div class="recipe-rating">
+                                    @{
+                                        var averageRating = item.Reviews != null && item.Reviews.Any() ? item.Reviews.Average(r =>
+                                        r.Rating) : 0;
+                                        var reviewCount = item.Reviews != null ? item.Reviews.Count : 0;
+                                        var fullStars = (int)Math.Round(averageRating);
+                                        var hasHalfStar = averageRating - fullStars >= 0.25 && averageRating - fullStars < 0.75;
+                                        // Optional: for half-star logic
                                     }
-                                    <small>Ngày đăng: @item.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                    <div class="stars">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= fullStars)
+                                            {
+                                                <i class="fas fa-star"></i>
+                                            }
+                                            else if (hasHalfStar && i == fullStars + 1) // Optional: for half-star logic
+                                            {
+                                                <i class="fas fa-star-half-alt"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="far fa-star"></i>
+                                            }
+                                        }
+                                    </div>
+                                    @if (reviewCount > 0)
+                                    {
+                                        <span>@averageRating.ToString("0.0") (@reviewCount đánh giá)</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Chưa có đánh giá</span>
+                                    }
+                                </div>
+                                <div class="recipe-date">
+                                    <span>Đã tạo: @item.CreatedAt.ToString("dd/MM/yyyy")</span>
                                 </div>
                             </div>
                         </a>
-                        @if (SignInManager.IsSignedIn(User) && item.UserId == UserManager.GetUserId(User))
-                        {
-                            <div class="recipe-actions-owner">
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1"
-                                    title="Chỉnh sửa">
-                                    <i class="fas fa-edit"></i> Sửa
-                                </a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Xóa">
-                                    <i class="fas fa-trash"></i> Xóa
-                                </a>
-                            </div>
-                        }
                     </div>
                 }
             </div>
@@ -195,3 +227,6 @@
         });
     </script>
 }
+
+  
+       

@@ -340,7 +340,6 @@ namespace WEB_CONG_THUC.Controllers
             var video = await _context.Videos.FindAsync(id);
             if (video == null) return NotFound();
 
-            // Để sửa đoạn này, bạn chỉ cần gán trạng thái video thành trạng thái đã duyệt (Approved) như sau:
             video.Status = VideoStatus.Approved;
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Manage));

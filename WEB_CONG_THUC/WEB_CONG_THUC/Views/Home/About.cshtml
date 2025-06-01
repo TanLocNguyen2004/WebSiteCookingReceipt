@@ -2,109 +2,7 @@
     ViewData["Title"] = "Về Chúng Tôi";
 }
 
-<style>
-    .about-section {
-        padding: 60px 0;
-        background-color: #fff8f0; /* Màu nền cam nhạt */
-    }
-
-    .about-section h1,
-    .about-section h2 {
-        color: #ff8c00; /* Màu cam đậm cho tiêu đề */
-        font-weight: bold;
-    }
-
-    .about-section .lead {
-        font-size: 1.25rem;
-        color: #5a5a5a;
-        margin-bottom: 30px;
-    }
-
-    .about-section p {
-        color: #777;
-        line-height: 1.8;
-        margin-bottom: 20px;
-    }
-
-    .team-member {
-        margin-bottom: 30px;
-        text-align: center;
-    }
-
-    .team-member img {
-        width: 180px;
-        height: 180px;
-        border-radius: 50%;
-        object-fit: cover;
-        margin-bottom: 20px;
-        border: 5px solid #ffdab9; /* Viền cam nhạt cho ảnh */
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    }
-
-    .team-member h4 {
-        color: #ff8c00;
-        margin-bottom: 5px;
-    }
-
-    .team-member .role {
-        color: #555;
-        font-style: italic;
-    }
-
-    .mission-vision-values .card {
-        border: none;
-        border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        margin-bottom: 20px;
-        background-color: #ffffff;
-    }
-
-    .mission-vision-values .card-header {
-        background-color: #ff8c00;
-        color: white;
-        font-weight: bold;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
-        padding: 15px 20px;
-    }
-     .mission-vision-values .card-header i {
-        margin-right: 10px;
-    }
-
-    .mission-vision-values .card-body {
-        padding: 25px;
-        color: #555;
-    }
-
-    .contact-cta {
-        background-color: #ff8c00;
-        color: white;
-        padding: 40px 0;
-        text-align: center;
-        border-radius: 10px;
-        margin-top: 40px;
-    }
-
-    .contact-cta h3 {
-        margin-bottom: 20px;
-        font-weight: bold;
-    }
-
-    .contact-cta .btn-light {
-        background-color: white;
-        color: #ff8c00;
-        font-weight: bold;
-        padding: 12px 30px;
-        border-radius: 50px;
-        transition: all 0.3s ease;
-    }
-    .contact-cta .btn-light:hover {
-        background-color: #fff8f0;
-        transform: translateY(-3px);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-
-</style>
+<link href="~/css/about.css" rel="stylesheet" />
 
 <div class="about-section">
     <div class="container">
@@ -152,26 +50,20 @@
         <div class="row mt-5">
             <div class="col-lg-10 offset-lg-1 text-center">
                 <h2 class="mb-4">Đội Ngũ CookShare</h2>
-                <p>Chúng tôi là một đội ngũ nhỏ nhưng đầy nhiệt huyết, với tình yêu lớn dành cho ẩm thực và công nghệ. Mục tiêu của chúng tôi là mang đến cho bạn một trải nghiệm tuyệt vời nhất trên CookShare.</p>
+                <p>Chúng tôi là sinh viên đang làm đồ án cơ sở cùng giảng viên hướng dẫn là thầy Lê Cung Tưởng.</p>
             </div>
         </div>
 
         <div class="row mt-4 justify-content-center">
-            <!-- Ví dụ thành viên -->
             <div class="col-md-4 col-lg-3 team-member">
                 <img src="/images/user-avatar.jpg" alt="Thành viên 1">
-                <h4>Nguyễn Văn A</h4>
+                <h4>Phan Hữu Trường</h4>
                 <p class="role">Founder & CEO</p>
             </div>
             <div class="col-md-4 col-lg-3 team-member">
                 <img src="/images/user-avatar.jpg" alt="Thành viên 2">
-                <h4>Trần Thị B</h4>
+                <h4>Nguyễn Tấn Lộc</h4>
                 <p class="role">Trưởng phòng Phát triển</p>
-            </div>
-            <div class="col-md-4 col-lg-3 team-member">
-                <img src="/images/user-avatar.jpg" alt="Thành viên 3">
-                <h4>Lê Văn C</h4>
-                <p class="role">Chuyên gia Nội dung</p>
             </div>
             <!-- Thêm các thành viên khác nếu có -->
         </div>
@@ -181,7 +73,7 @@
                 <div class="contact-cta">
                     <h3>Bạn có câu hỏi hoặc muốn hợp tác?</h3>
                     <p>Đừng ngần ngại liên hệ với chúng tôi!</p>
-                    <a asp-controller="Contact" asp-action="Index" class="btn btn-light">Liên Hệ Ngay</a>
+                    <a href="https://www.facebook.com/tan.loc.nguyen.435756" class="btn btn-light">Liên Hệ Ngay</a>
                 </div>
             </div>
         </div>

@@ -1,0 +1,102 @@
+﻿.about-section {
+    padding: 60px 0;
+    background-color: #fff8f0; /* Màu nền cam nhạt */
+}
+
+    .about-section h1,
+    .about-section h2 {
+        color: #ff8c00; /* Màu cam đậm cho tiêu đề */
+        font-weight: bold;
+    }
+
+    .about-section .lead {
+        font-size: 1.25rem;
+        color: #5a5a5a;
+        margin-bottom: 30px;
+    }
+
+    .about-section p {
+        color: #777;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+.team-member {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+    .team-member img {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 20px;
+        border: 5px solid #ffdab9; /* Viền cam nhạt cho ảnh */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .team-member h4 {
+        color: #ff8c00;
+        margin-bottom: 5px;
+    }
+
+    .team-member .role {
+        color: #555;
+        font-style: italic;
+    }
+
+.mission-vision-values .card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+    background-color: #ffffff;
+}
+
+.mission-vision-values .card-header {
+    background-color: #ff8c00;
+    color: white;
+    font-weight: bold;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding: 15px 20px;
+}
+
+    .mission-vision-values .card-header i {
+        margin-right: 10px;
+    }
+
+.mission-vision-values .card-body {
+    padding: 25px;
+    color: #555;
+}
+
+.contact-cta {
+    background-color: #ff8c00;
+    color: white;
+    padding: 40px 0;
+    text-align: center;
+    border-radius: 10px;
+    margin-top: 40px;
+}
+
+    .contact-cta h3 {
+        margin-bottom: 20px;
+        font-weight: bold;
+    }
+
+    .contact-cta .btn-light {
+        background-color: white;
+        color: #ff8c00;
+        font-weight: bold;
+        padding: 12px 30px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+
+        .contact-cta .btn-light:hover {
+            background-color: #fff8f0;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }

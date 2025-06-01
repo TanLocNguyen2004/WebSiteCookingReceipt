@@ -5,9 +5,8 @@
     ViewData["Title"] = "Trang chủ";
 }
 
-<!-- Enhanced Hero Section -->
 <section class="hero-section">
-    <div class="hero-background">
+    <div class="hero-background>
         <div class="hero-pattern"></div>
     </div>
     <div class="container">
@@ -47,7 +46,7 @@
             </div>
             <div class="hero-image">
                 <div class="image-container">
-                    <img src="~/images/recipes/ca-kho.jpg" alt="Món ăn ngon" />
+                    <img src="~/images/recipes/ảnh nền home.jpg" alt="Món ăn ngon" />
                     <div class="image-overlay">
                         <div class="floating-card">
                             <i class="fas fa-heart"></i>
@@ -211,14 +210,38 @@
                                         </div>
                                         <div class="recipe-footer">
                                             <div class="recipe-rating">
+                                                @{
+                                                    var averageRating = recipe.Reviews != null && recipe.Reviews.Any() ? recipe.Reviews.Average(r => r.Rating) : 0;
+                                                    var reviewCount = recipe.Reviews != null ? recipe.Reviews.Count : 0;
+                                                    var fullStars = (int)Math.Round(averageRating);
+                                                    // Optional: for half-star logic, can be simplified if not needed
+                                                    var hasHalfStar = averageRating - fullStars >= 0.25 && averageRating - fullStars < 0.75; 
+                                                }
                                                 <div class="stars">
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="fas fa-star"></i>
-                                                    <i class="far fa-star"></i>
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        if (i <= fullStars)
+                                                        {
+                                                            <i class="fas fa-star"></i>
+                                                        }
+                                                        else if (hasHalfStar && i == fullStars + 1) 
+                                                        {
+                                                            <i class="fas fa-star-half-alt"></i>
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="far fa-star"></i>
+                                                        }
+                                                    }
                                                 </div>
-                                                <span>4.5</span>
+                                                @if (reviewCount > 0)
+                                                {
+                                                    <span>@averageRating.ToString("0.0") (@reviewCount đánh giá)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>Chưa có đánh giá</span>
+                                                }
                                             </div>
                                         </div>
                                     </div>
@@ -327,7 +350,7 @@
         <div class="video-content">
             <div class="video-image">
                 <div class="video-container">
-                    <img src="/images/video-collection.jpg" alt="Bộ sưu tập video" />
+                    <img src="~/images/recipes/thumnail_video.jpg" alt="Bộ sưu tập video" />
                     <div class="play-overlay">
                         <div class="play-button">
                             <i class="fas fa-play"></i>
@@ -372,7 +395,7 @@
     </div>
 </section>
 
-<!-- Enhanced Community Section -->
+
 <section class="community-section">
     <div class="community-background">
         <div class="community-pattern"></div>

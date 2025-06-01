@@ -21,7 +21,7 @@ public class HomeController : Controller
     public async Task<IActionResult> Index()
     {
         var topBlogs = _blogRepository.GetTopViewedBlogs(3);
-        var latestRecipes = await _recipeRepository.GetLatestRecipesAsync(6);
+        var latestRecipes = await _recipeRepository.GetLatestRecipesAsync(8); // Changed from 6 to 8
 
         var viewModel = new HomeViewModel
         {
