@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WEB_CONG_THUC", "WEB_CONG_THUC.csproj", "{8F868C43-7DD9-2B99-7CD8-37C76CE5BCE3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8F868C43-7DD9-2B99-7CD8-37C76CE5BCE3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F868C43-7DD9-2B99-7CD8-37C76CE5BCE3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F868C43-7DD9-2B99-7CD8-37C76CE5BCE3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F868C43-7DD9-2B99-7CD8-37C76CE5BCE3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E1E51A0A-CFF3-4888-92E1-44B1F7CF4F16}
+	EndGlobalSection
+EndGlobal

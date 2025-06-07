@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using WEB_CONG_THUC.Models;
 using WEB_CONG_THUC.Services;
-using WEB_CONG_THUC.Repositories; // Corrected for IRecipeRepository
-using System.Text.RegularExpressions; // Already exists, but ensure it's there
-using System.Linq; // Added for LINQ operations if needed
+using WEB_CONG_THUC.Repositories;
+using System.Text.RegularExpressions;
+using System.Linq;
 
 namespace WEB_CONG_THUC.Controllers
 {
@@ -14,14 +14,25 @@ namespace WEB_CONG_THUC.Controllers
     public class FoodAssistantController : ControllerBase
     {
         private readonly GeminiFoodAssistantService _foodAssistantService;
-        private readonly IRecipeRepository _recipeRepository; // Added
+        private readonly IRecipeRepository _recipeRepository;
         private static readonly Dictionary<string, List<ChatMessage>> _conversationHistories = new Dictionary<string, List<ChatMessage>>();
 
-        public FoodAssistantController(GeminiFoodAssistantService foodAssistantService, IRecipeRepository recipeRepository) // Modified
+        public FoodAssistantController(GeminiFoodAssistantService foodAssistantService, IRecipeRepository recipeRepository)
         {
             _foodAssistantService = foodAssistantService;
-            _recipeRepository = recipeRepository; // Added
+            _recipeRepository = recipeRepository;
         }
+        private string CleanAiRecipeTextResponse(string aiResponse)
+        {
+            if (string.IsNullOrWhiteSpace(aiResponse))
+            {
+                return aiResponse;
+            }
+            string cleanedResponse = Regex.Replace(aiResponse, @"^Đây là công thức \[[^]]+\] mà tôi tìm được trên trang web của chúng ta:\s*\n?", "", RegexOptions.IgnoreCase);
+            cleanedResponse = cleanedResponse.Replace("*", "");
+            return cleanedResponse.Trim();
+        }
+
 
         [HttpPost("process-message")]
         public async Task<IActionResult> ProcessMessage([FromBody] ChatMessageRequest request)
@@ -38,7 +49,6 @@ namespace WEB_CONG_THUC.Controllers
                 _conversationHistories[sessionId] = history;
             }
 
-            // Determine action based on ActionType or UserInput content
             string action = request.ActionType ?? DetermineActionFromInput(request.UserInput);
 
             object responseData;
@@ -53,10 +63,10 @@ namespace WEB_CONG_THUC.Controllers
                         responseType = "error";
                         return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData });
                     }
-                    var recipeInfo = await _foodAssistantService.ExtractRecipeFromYouTubeVideoAsync(request.UserInput);
-                    if (recipeInfo != null)
+                    var recipeInfoFromUrl = await _foodAssistantService.ExtractRecipeFromYouTubeVideoAsync(request.UserInput);
+                    if (recipeInfoFromUrl != null)
                     {
-                        responseData = recipeInfo;
+                        responseData = recipeInfoFromUrl;
                         responseType = "recipeInfo";
                     }
                     else
@@ -67,27 +77,24 @@ namespace WEB_CONG_THUC.Controllers
                     return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData });
 
                 case "getSuggestion":
-                default: // Default to suggestion if action is unknown or not provided
+                default:
                     var suggestion = await _foodAssistantService.GetInteractiveFoodSuggestionAsync(request.UserInput, history);
-
-                    // Check if the suggestion is a request to find a recipe
-                    // Corrected Regex
                     var recipeSearchMatch = Regex.Match(suggestion, @"(?:tìm công thức|công thức món|tìm ngay công thức món)\s*\[([^]]+)\]");
 
                     if (recipeSearchMatch.Success)
                     {
-                        string dishNameUsedForSearch = recipeSearchMatch.Groups[1].Value.Trim();
-                        string dishNameLower = dishNameUsedForSearch.ToLower();
+                        string dishNameFromAI = recipeSearchMatch.Groups[1].Value.Trim();
+                        string dishNameLower = dishNameFromAI.ToLower();
 
                         var allRecipes = await _recipeRepository.GetAllAsync();
-                        var recipes = allRecipes
+                        var recipesInDb = allRecipes
                                         .Where(r => r.Title != null && r.Title.ToLower().Contains(dishNameLower))
-                                        .Take(10) // Vẫn giới hạn số lượng trả về ban đầu
+                                        .Take(10)
                                         .ToList();
 
-                        if (recipes.Any())
+                        if (recipesInDb.Any())
                         {
-                            var recipeDtos = recipes.Select(r => new RecipeCardDto
+                            var recipeDtos = recipesInDb.Select(r => new RecipeCardDto
                             {
                                 Id = r.Id,
                                 Title = r.Title,
@@ -99,30 +106,78 @@ namespace WEB_CONG_THUC.Controllers
                                 Ingredients = r.Ingredients,
                                 Instructions = r.Instructions
                             }).ToList();
-                            // Include SearchedDishName in the response
-                            return Ok(new { SessionId = sessionId, ResponseType = "recipeList", Data = recipeDtos, SearchedDishName = dishNameUsedForSearch });
+                            return Ok(new { SessionId = sessionId, ResponseType = "recipeList", Data = recipeDtos, SearchedDishName = dishNameFromAI });
                         }
                         else
                         {
-                            responseData = $"Xin lỗi, tôi không tìm thấy công thức nào cho món '{dishNameUsedForSearch}' trên trang web của chúng ta. Bạn có muốn thử tìm món khác không?";
-                            responseType = "suggestion";
-                            // Include SearchedDishName here as well if you want to display it with the suggestion
-                            return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData, SearchedDishName = dishNameUsedForSearch });
+                            var generatedRecipe = await _foodAssistantService.GenerateRecipeFromFineTunedModelAsync(dishNameFromAI);
+                            if (generatedRecipe != null)
+                            {
+                                responseData = generatedRecipe;
+                                responseType = "recipeInfo";
+                            }
+                            else
+                            {
+                                responseData = CleanAiRecipeTextResponse(suggestion);
+                                responseType = "suggestion";
+                            }
+                            return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData, SearchedDishName = dishNameFromAI });
                         }
                     }
-                    else
+                    else // AI did NOT explicitly say it will search for a specific dish (normal chat flow).
                     {
-                        responseData = suggestion;
+                        // First, check if the AI's general response is already a JSON recipe.
+                        var potentialRecipeFromAISuggestion = _foodAssistantService.ExtractJsonFromString(suggestion);
+                        if (potentialRecipeFromAISuggestion != null)
+                        {
+                            responseData = potentialRecipeFromAISuggestion;
+                            responseType = "recipeInfo";
+                            return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData });
+                        }
+
+                        // If AI's response is not JSON, try to generate a recipe based on USER'S ORIGINAL INPUT.
+                        string dishNameFromUserInput = request.UserInput.Trim();
+                        // Add a basic check to avoid overly broad generations for very short/generic user inputs.
+                        // Also, ensure we don't try to generate if the input was something like "ok" or a question.
+                        // This condition might need further refinement based on typical user inputs that are not dish names.
+                        if (!string.IsNullOrWhiteSpace(dishNameFromUserInput) && dishNameFromUserInput.Length > 2 && !IsCommonChatPhrase(dishNameFromUserInput) )
+                        {
+                            var generatedRecipeFromUserInput = await _foodAssistantService.GenerateRecipeFromFineTunedModelAsync(dishNameFromUserInput);
+                            if (generatedRecipeFromUserInput != null)
+                            {
+                                responseData = generatedRecipeFromUserInput;
+                                responseType = "recipeInfo";
+                                // Pass SearchedDishName so the client knows what the recipe is for.
+                                return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData, SearchedDishName = dishNameFromUserInput });
+                            }
+                        }
+                        
+                        // If AI didn't give JSON, and generation from user input failed (or input was unsuitable),
+                        // return AI's original cleaned suggestion.
+                        responseData = CleanAiRecipeTextResponse(suggestion);
                         responseType = "suggestion";
-                        // No specific SearchedDishName here if it wasn't a direct recipe search
                         return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData });
                     }
             }
-            // Fallback return, should ideally be unreachable if all paths in switch return
-            // However, to satisfy compiler, ensure all paths return a value or have a default return.
-            // If action is not 'extractRecipeViaUrl' or 'getSuggestion', this might be hit.
-            // Consider adding a default case to the switch for unknown actions.
-            return Ok(new { SessionId = sessionId, ResponseType = "error", Data = "Hành động không xác định." });
+        }
+
+        private bool IsCommonChatPhrase(string input)
+        {
+            // Helper to avoid trying to generate recipes for common chat phrases.
+            // This list can be expanded.
+            var commonPhrases = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "ok", "okay", "yes", "no", "cảm ơn", "tạm biệt", "xin chào", "có", "không", "gì", "thế nào", "tại sao"
+            };
+            // Also check for questions or very short inputs that are unlikely to be dish names.
+            if (input.EndsWith("?") || input.Split(' ').Length < 2 && input.Length < 5) 
+            {
+                 // Simple heuristic: if it ends with a question mark, or is a single short word.
+                 // This might need more sophisticated NLP if it becomes an issue.
+                // For now, let's consider it a common chat phrase if it's a question.
+                if(input.EndsWith("?")) return true;
+            }
+            return commonPhrases.Contains(input.Trim());
         }
 
         private string DetermineActionFromInput(string userInput)
@@ -137,19 +192,17 @@ namespace WEB_CONG_THUC.Controllers
         private bool IsValidYouTubeUrl(string url)
         {
             if (string.IsNullOrWhiteSpace(url)) return false;
-            // Corrected Regex for YouTube URLs
             return Regex.IsMatch(url, @"^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)([\w-]+)");
         }
     }
 
-    public class ChatMessageRequest // New DTO for combined requests
+    public class ChatMessageRequest 
     {
         public string? SessionId { get; set; }
         public string UserInput { get; set; } = string.Empty;
-        public string? ActionType { get; set; } // e.g., "getSuggestion", "extractRecipeViaUrl"
+        public string? ActionType { get; set; }
     }
 
-    // Add DTO here to prevent circular dependency issues with JSON serialization
     public class RecipeCardDto
     {
         public int Id { get; set; }
