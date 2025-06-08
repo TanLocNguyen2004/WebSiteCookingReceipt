@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using WEB_CONG_THUC.Models;
 using WEB_CONG_THUC.Services;
-using WEB_CONG_THUC.Repositories; // Corrected for IRecipeRepository
-using System.Text.RegularExpressions; // Already exists, but ensure it's there
-using System.Linq; // Added for LINQ operations if needed
+using WEB_CONG_THUC.Repositories;
+using System.Text.RegularExpressions;
+using System.Linq;
+using Microsoft.Extensions.Logging; // Added for ILogger
 
 namespace WEB_CONG_THUC.Controllers
 {
@@ -15,12 +16,15 @@ namespace WEB_CONG_THUC.Controllers
     {
         private readonly GeminiFoodAssistantService _foodAssistantService;
         private readonly IRecipeRepository _recipeRepository;
+        private readonly ILogger<FoodAssistantController> _logger; // Added logger field
         private static readonly Dictionary<string, List<ChatMessage>> _conversationHistories = new Dictionary<string, List<ChatMessage>>();
 
-        public FoodAssistantController(GeminiFoodAssistantService foodAssistantService, IRecipeRepository recipeRepository)
+        // Modified constructor to inject ILogger
+        public FoodAssistantController(GeminiFoodAssistantService foodAssistantService, IRecipeRepository recipeRepository, ILogger<FoodAssistantController> logger)
         {
             _foodAssistantService = foodAssistantService;
             _recipeRepository = recipeRepository;
+            _logger = logger; // Assign logger
         }
 
         [HttpPost("process-message")]
@@ -50,7 +54,8 @@ namespace WEB_CONG_THUC.Controllers
                     {
                         responseData = "Vui lòng cung cấp một URL YouTube hợp lệ để trích xuất công thức.";
                         responseType = "error";
-                        return Ok(new { SessionId = sessionId, dResponseType = responseType, Data = responseData });
+                        // Sửa lỗi chính tả: dResponseType -> ResponseType
+                        return Ok(new { SessionId = sessionId, ResponseType = responseType, Data = responseData });
                     }
                     var recipeInfoFromUrl = await _foodAssistantService.ExtractRecipeFromYouTubeVideoAsync(request.UserInput);
                     if (recipeInfoFromUrl != null)
@@ -139,7 +144,10 @@ namespace WEB_CONG_THUC.Controllers
 
         private string DetermineActionFromInput(string userInput)
         {
-            if (IsValidYouTubeUrl(userInput))
+            _logger.LogInformation("DetermineActionFromInput called with: {UserInput}", userInput);
+            bool isValid = IsValidYouTubeUrl(userInput);
+            _logger.LogInformation("IsValidYouTubeUrl returned: {IsValid} for input: {UserInput}", isValid, userInput);
+            if (isValid)
             {
                 return "extractRecipeViaUrl";
             }
@@ -148,8 +156,18 @@ namespace WEB_CONG_THUC.Controllers
 
         private bool IsValidYouTubeUrl(string url)
         {
-            if (string.IsNullOrWhiteSpace(url)) return false;
-            return Regex.IsMatch(url, @"^(https?://)?(www\\.)?(youtube\\.com/watch\\?v=|youtu\\.be/)([\\w-]+)");
+            _logger.LogInformation("IsValidYouTubeUrl received original URL: '{Url}'", url);
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                _logger.LogInformation("IsValidYouTubeUrl: URL is null or whitespace. Returning false.");
+                return false;
+            }
+            string trimmedUrl = url.Trim();
+            _logger.LogInformation("IsValidYouTubeUrl: Trimmed URL is '{TrimmedUrl}'", trimmedUrl);
+
+            bool isMatch = Regex.IsMatch(trimmedUrl, @"^(?:https?://)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})(?:\S+)?$");
+            _logger.LogInformation("IsValidYouTubeUrl: Regex.IsMatch result for '{TrimmedUrl}' is {IsMatch}", trimmedUrl, isMatch);
+            return isMatch;
         }
 
         // New helper method to check if a string is likely a general query

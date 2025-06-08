@@ -1,4 +1,4 @@
-// filepath: d:\Đồ án môn\Đồ Án Cơ Sở\web_cong_thuc\WEB_CONG_THUC\WEB_CONG_THUC\Services\GeminiFoodAssistantService.cs
+// filepath: d:\\Đồ án môn\\Đồ Án Cơ Sở\\web_cong_thuc\\WEB_CONG_THUC\\WEB_CONG_THUC\\Services\\GeminiFoodAssistantService.cs
 // Uses PredictionServiceClient.GenerateContentAsync for all Gemini calls.
 // Ensures Google.Cloud.AIPlatform.V1 NuGet package is v3.x.x or newer.
 using Google.Cloud.AIPlatform.V1;
@@ -14,6 +14,7 @@ using YoutubeExplode;
 using YoutubeExplode.Videos;
 using YoutubeExplode.Videos.ClosedCaptions;
 using Google.Apis.Auth.OAuth2;
+using System.IO; // Added for File.Exists
 
 namespace WEB_CONG_THUC.Services
 {
@@ -34,10 +35,10 @@ namespace WEB_CONG_THUC.Services
             _logger = logger;
             _configuration = configuration;
 
-            string projectId = _configuration["VertexAI:ProjectId"]!;
-            string locationId = _configuration["VertexAI:LocationId"]!;
-            string chatEndpointId = _configuration["VertexAI:ChatEndpointId"]!;
-            string recipeExtractionEndpointId = _configuration["VertexAI:RecipeExtractionEndpointId"]!;
+            string projectId = configuration["VertexAI:ProjectId"]!;
+            string locationId = configuration["VertexAI:LocationId"]!;
+            string chatEndpointId = configuration["VertexAI:ChatEndpointId"]!;
+            string recipeExtractionEndpointId = configuration["VertexAI:RecipeExtractionEndpointId"]!;
 
             if (string.IsNullOrEmpty(projectId) || string.IsNullOrEmpty(locationId) ||
                 string.IsNullOrEmpty(chatEndpointId) || string.IsNullOrEmpty(recipeExtractionEndpointId))
@@ -49,37 +50,66 @@ namespace WEB_CONG_THUC.Services
             _chatEndpointResourceName = $"projects/{projectId}/locations/{locationId}/endpoints/{chatEndpointId}";
             _recipeEndpointResourceName = $"projects/{projectId}/locations/{locationId}/endpoints/{recipeExtractionEndpointId}";
 
-            string? serviceAccountJsonContent = Environment.GetEnvironmentVariable("VERTEX_AI_SERVICE_ACCOUNT_JSON");
-            PredictionServiceClientBuilder clientBuilder;
-
-            if (!string.IsNullOrWhiteSpace(serviceAccountJsonContent))
+            string? googleAppCredsValue = Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS");
+            PredictionServiceClientBuilder clientBuilder = new PredictionServiceClientBuilder
             {
-                _logger.LogInformation("Attempting to use service account JSON from VERTEX_AI_SERVICE_ACCOUNT_JSON.");
+                Endpoint = $"{locationId}-aiplatform.googleapis.com"
+            };
+            GoogleCredential? credential = null; // Initialize as nullable
+
+            if (!string.IsNullOrEmpty(googleAppCredsValue))
+            {
+                _logger.LogInformation("GOOGLE_APPLICATION_CREDENTIALS environment variable is set. Attempting to process it.");
                 try
                 {
-                    GoogleCredential credential = GoogleCredential.FromJson(serviceAccountJsonContent)
-                                        .CreateScoped(PredictionServiceClient.DefaultScopes);
-                    clientBuilder = new PredictionServiceClientBuilder { Credential = credential, Endpoint = $"{locationId}-aiplatform.googleapis.com" };
+                    string trimmedCredsValue = googleAppCredsValue.Trim();
+
+                    if (trimmedCredsValue.StartsWith("{") && trimmedCredsValue.EndsWith("}"))
+                    {
+                        _logger.LogInformation("Attempting to load GOOGLE_APPLICATION_CREDENTIALS as JSON content.");
+                        credential = GoogleCredential.FromJson(trimmedCredsValue)
+                                             .CreateScoped(PredictionServiceClient.DefaultScopes);
+                    }
+                    else if (File.Exists(trimmedCredsValue))
+                    {
+                        _logger.LogInformation("Attempting to load GOOGLE_APPLICATION_CREDENTIALS from file path: {Path}", trimmedCredsValue);
+                        credential = GoogleCredential.FromFile(trimmedCredsValue)
+                                             .CreateScoped(PredictionServiceClient.DefaultScopes);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("GOOGLE_APPLICATION_CREDENTIALS is set but is not valid JSON content and the file path does not exist: {Value}. Will attempt ADC.", trimmedCredsValue);
+                    }
+
+                    if (credential != null)
+                    {
+                        clientBuilder.Credential = credential;
+                        _logger.LogInformation("Successfully configured PredictionServiceClientBuilder with explicit credentials from GOOGLE_APPLICATION_CREDENTIALS.");
+                    }
+                    // If credential is still null here, it means it wasn't successfully loaded from JSON or file, 
+                    // and the builder will proceed without an explicitly set credential, likely relying on ADC.
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Failed to create PredictionServiceClientBuilder with JSON credentials. Falling back to ADC.");
-                    clientBuilder = new PredictionServiceClientBuilder { Endpoint = $"{locationId}-aiplatform.googleapis.com" };
+                    _logger.LogError(ex, "Error processing GOOGLE_APPLICATION_CREDENTIALS. Will attempt ADC if available.");
+                    // clientBuilder remains configured with only Endpoint, will rely on ADC
                 }
             }
             else
             {
-                _logger.LogInformation("VERTEX_AI_SERVICE_ACCOUNT_JSON not found. Using Application Default Credentials (ADC).");
-                var googleAppCreds = Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS");
-                if (!string.IsNullOrEmpty(googleAppCreds))
-                {
-                    _logger.LogInformation("GOOGLE_APPLICATION_CREDENTIALS is set to: {Path}", googleAppCreds);
-                    if (!System.IO.File.Exists(googleAppCreds)) _logger.LogError("Service account key file DOES NOT EXIST at: {Path}", googleAppCreds);
-                }
-                else _logger.LogWarning("GOOGLE_APPLICATION_CREDENTIALS environment variable is not set. ADC might fail.");
-                clientBuilder = new PredictionServiceClientBuilder { Endpoint = $"{locationId}-aiplatform.googleapis.com" };
+                _logger.LogWarning("GOOGLE_APPLICATION_CREDENTIALS environment variable not set or empty. Attempting to use Application Default Credentials (ADC).");
+                // clientBuilder remains configured with only Endpoint, will rely on ADC
             }
-            _predictionServiceClient = clientBuilder.Build();
+
+            try
+            {
+                _predictionServiceClient = clientBuilder.Build();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to build PredictionServiceClient.");
+                throw; // Re-throw the exception as this is a critical failure
+            }
 
             _logger.LogInformation("GeminiFoodAssistantService initialized.");
             _logger.LogInformation("Chat Endpoint Resource: {Endpoint}", _chatEndpointResourceName);
@@ -269,20 +299,39 @@ namespace WEB_CONG_THUC.Services
 
         public async Task<RecipeInfo?> ExtractRecipeFromYouTubeVideoAsync(string videoUrl)
         {
-            _logger.LogInformation($"ExtractRecipeFromYouTubeVideoAsync called with URL: {videoUrl}");
+            _logger.LogInformation("Attempting to extract recipe from YouTube URL: {VideoUrl}", videoUrl);
             var videoData = await GetYouTubeVideoDataAsync(videoUrl);
+
+            _logger.LogInformation("Video data received for {VideoUrl}: Title='{Title}', Description Exists='{DescriptionExists}', Transcript Exists='{TranscriptExists}', HasError='{HasError}', ErrorMessage='{ErrorMessage}'",
+                videoUrl, videoData.Title, !string.IsNullOrWhiteSpace(videoData.Description), !string.IsNullOrWhiteSpace(videoData.Transcript), videoData.HasError, videoData.ErrorMessage);
+
             if (videoData.HasError || (string.IsNullOrWhiteSpace(videoData.Title) && string.IsNullOrWhiteSpace(videoData.Description) && string.IsNullOrWhiteSpace(videoData.Transcript)))
-            { _logger.LogWarning("Insufficient video data for URL: {VideoUrl}", videoUrl); return null; }
+            {
+                _logger.LogWarning("Insufficient video data or error encountered for URL: {VideoUrl}. Title: {Title}, Description: {DescriptionIsPresent}, Transcript: {TranscriptIsPresent}, Error: {ErrorMessage}",
+                                   videoUrl, videoData.Title, !string.IsNullOrWhiteSpace(videoData.Description), !string.IsNullOrWhiteSpace(videoData.Transcript), videoData.ErrorMessage);
+                return null;
+            }
 
             var combinedTextBuilder = new System.Text.StringBuilder();
             if (!string.IsNullOrWhiteSpace(videoData.Title)) combinedTextBuilder.AppendLine($"Tiêu đề video: {videoData.Title}");
             if (!string.IsNullOrWhiteSpace(videoData.Description)) combinedTextBuilder.AppendLine($"Mô tả video: {videoData.Description}");
             if (!string.IsNullOrWhiteSpace(videoData.Transcript)) { combinedTextBuilder.AppendLine("Nội dung bản ghi (transcript):"); combinedTextBuilder.AppendLine(videoData.Transcript); }
-            string combinedText = combinedTextBuilder.ToString();
-            if (string.IsNullOrWhiteSpace(combinedText)) { _logger.LogWarning("Combined text is empty for URL: {VideoUrl}", videoUrl); return null; }
 
-            const int maxInputLength = 30000;
-            if (combinedText.Length > maxInputLength) combinedText = combinedText.Substring(0, maxInputLength);
+            string combinedText = combinedTextBuilder.ToString();
+            _logger.LogInformation("Combined text for recipe extraction from YouTube URL {VideoUrl}:\\n{CombinedText}", videoUrl, combinedText);
+
+            if (string.IsNullOrWhiteSpace(combinedText))
+            {
+                _logger.LogWarning("Combined text for YouTube URL {VideoUrl} is empty after processing video data. Cannot proceed with recipe extraction.", videoUrl);
+                return null;
+            }
+
+            const int maxInputLength = 30000; // Consider making this configurable
+            if (combinedText.Length > maxInputLength)
+            {
+                _logger.LogWarning("Combined text for YouTube URL {VideoUrl} exceeds max length {MaxLength}. Truncating.", videoUrl, maxInputLength);
+                combinedText = combinedText.Substring(0, maxInputLength);
+            }
 
             string prompt = $"""
             Bạn là một AI chuyên nghiệp trong việc phân tích video hướng dẫn nấu ăn và trích xuất công thức chi tiết.
@@ -301,7 +350,9 @@ namespace WEB_CONG_THUC.Services
             ---            
             JSON:
             """;
-            _logger.LogInformation("Prompt for recipe extraction (YouTube) prepared for URL: {VideoUrl}", videoUrl);
+            _logger.LogInformation("Prompt for recipe extraction (YouTube) prepared for URL {VideoUrl}:\\n{Prompt}", videoUrl, prompt);
+
+            // Ensure the correct endpoint is used for recipe extraction
             return await CallGeminiForJsonRecipeAsync(prompt, _recipeEndpointResourceName, "YouTubeExtraction");
         }
 
@@ -359,23 +410,47 @@ namespace WEB_CONG_THUC.Services
 
         public async Task<YouTubeVideoData> GetYouTubeVideoDataAsync(string videoUrl)
         {
+            _logger.LogInformation("GetYouTubeVideoDataAsync called with URL: {VideoUrl}", videoUrl);
             var videoIdAttempt = YoutubeExplode.Videos.VideoId.TryParse(videoUrl);
-            if (string.IsNullOrWhiteSpace(videoUrl) || videoIdAttempt == null) return new YouTubeVideoData { ErrorMessage = "URL video không hợp lệ." };
+            if (string.IsNullOrWhiteSpace(videoUrl) || videoIdAttempt == null)
+            {
+                _logger.LogWarning("Invalid YouTube URL format: {VideoUrl}", videoUrl);
+                return new YouTubeVideoData { ErrorMessage = "URL video không hợp lệ." };
+            }
+
             var youtube = new YoutubeClient();
             try
             {
                 var video = await youtube.Videos.GetAsync(videoIdAttempt.Value);
+                _logger.LogInformation("Fetched video info for {VideoUrl}: Title='{VideoTitle}'", videoUrl, video.Title);
+
                 string? transcript = null;
                 try
                 {
                     var trackManifest = await youtube.Videos.ClosedCaptions.GetManifestAsync(videoIdAttempt.Value);
                     var trackInfo = trackManifest.Tracks.FirstOrDefault(t => t.Language.Code.Equals("vi", StringComparison.OrdinalIgnoreCase)) ?? trackManifest.Tracks.FirstOrDefault();
-                    if (trackInfo != null) { var captions = await youtube.Videos.ClosedCaptions.GetAsync(trackInfo); transcript = string.Join(Environment.NewLine, captions.Captions.Select(c => c.Text)); }
+                    if (trackInfo != null)
+                    {
+                        var captions = await youtube.Videos.ClosedCaptions.GetAsync(trackInfo);
+                        transcript = string.Join(Environment.NewLine, captions.Captions.Select(c => c.Text));
+                        _logger.LogInformation("Successfully fetched transcript for {VideoUrl}. Transcript length: {TranscriptLength}", videoUrl, transcript.Length);
+                    }
+                    else
+                    {
+                        _logger.LogWarning("No suitable transcript track found for {VideoUrl}. Available tracks: {TrackCount}", videoUrl, trackManifest.Tracks.Count);
+                    }
                 }
-                catch (Exception ex) { _logger.LogWarning(ex, "Could not get transcript for {Url}", videoUrl); }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Could not get transcript for YouTube URL {VideoUrl}. It might not be available or an error occurred.", videoUrl);
+                }
                 return new YouTubeVideoData { Title = video.Title, Description = video.Description, Transcript = transcript };
             }
-            catch (Exception ex) { _logger.LogError(ex, "Error YouTube data: {Url}", videoUrl); return new YouTubeVideoData { ErrorMessage = ex.Message }; }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching YouTube video data for URL: {VideoUrl}", videoUrl);
+                return new YouTubeVideoData { ErrorMessage = $"Lỗi khi lấy dữ liệu video YouTube: {ex.Message}" };
+            }
         }
     }
 }
