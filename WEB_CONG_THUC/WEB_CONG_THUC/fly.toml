@@ -20,3 +20,8 @@ primary_region = 'sin'
   memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
+
+flyctl secrets set VERTEXAI__PROJECTID="tuning-462016"
+flyctl secrets set VERTEXAI__LOCATIONID="us-central1"
+flyctl secrets set VERTEXAI__CHATENDPOINTID="3581994478526791680"
+flyctl secrets set VERTEXAI__RECIPEEXTRACTIONENDPOINTID="7398795162723287040"

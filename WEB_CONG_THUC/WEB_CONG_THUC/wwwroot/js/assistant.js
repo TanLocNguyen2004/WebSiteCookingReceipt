@@ -164,7 +164,7 @@
                 if (recipeResultDisplayDiv) recipeResultDisplayDiv.innerHTML = '';
 
                 if (result.responseType === 'recipeInfo') {
-                    appendMessage("Đã trích xuất công thức từ video. Chi tiết bên dưới.", 'assistant');
+                    appendMessage("Đã tìm thấy công thức. Chi tiết bên dưới.", 'assistant');
                     renderRecipeToDisplay(result.data, 'url', currentMessageText);
                 } else if (result.responseType === 'recipeList') {
                     const searchedDishName = result.searchedDishName || (result.data && result.data.length > 0 && result.data[0].title ? result.data[0].title : "các món liên quan");

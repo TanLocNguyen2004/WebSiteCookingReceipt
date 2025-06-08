@@ -193,9 +193,37 @@ namespace WEB_CONG_THUC.Services
                     {
                         if (jsonString.StartsWith("```json")) { jsonString = jsonString.Substring(7); if (jsonString.EndsWith("```")) jsonString = jsonString.Substring(0, jsonString.Length - 3); }
                         jsonString = jsonString.Trim();
-                        var recipe = JsonSerializer.Deserialize<RecipeInfo>(jsonString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                        RecipeInfo? recipe = null;
+
+                        try
+                        {
+                            // Attempt to deserialize as a list first, as the API returns an array
+                            var recipes = JsonSerializer.Deserialize<List<RecipeInfo>>(jsonString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                            if (recipes != null && recipes.Any())
+                            {
+                                recipe = recipes.FirstOrDefault(); // Take the first recipe from the list
+                            }
+                            // If recipes list is null or empty, recipe remains null.
+                        }
+                        catch (JsonException exList) // This catch is for when jsonString is NOT a valid JSON array of RecipeInfo
+                        {
+                            _logger.LogWarning(exList, "Failed to deserialize JSON as List<RecipeInfo> for {LogContext}. JSON: {JsonString}. Attempting as single RecipeInfo.", logContext, jsonString);
+                            // If list deserialization fails, try deserializing as a single object
+                            try
+                            {
+                                recipe = JsonSerializer.Deserialize<RecipeInfo>(jsonString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                            }
+                            catch (JsonException exSingle)
+                            {
+                                _logger.LogError(exSingle, "Failed to deserialize JSON as single RecipeInfo for {LogContext} after list attempt also failed. Raw JSON: {JsonString}", logContext, jsonString);
+                                // Both attempts failed, recipe remains null.
+                            }
+                        }
+
                         if (recipe != null)
                         {
+                            // Populate default values if necessary
                             if (string.IsNullOrWhiteSpace(recipe.PreparationTime)) recipe.PreparationTime = "Khoảng 10-20 phút (ước tính)";
                             if (string.IsNullOrWhiteSpace(recipe.CookingTime)) recipe.CookingTime = "Khoảng 20-40 phút (ước tính)";
                             if (string.IsNullOrWhiteSpace(recipe.Servings)) recipe.Servings = "Cho 2-3 người (ước tính)";
